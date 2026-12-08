@@ -1,0 +1,41 @@
+# Python-generated files & caches
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+
+# Secrets, local env, logs & data artifacts
+.env
+.env.*
+*.pem
+*.key
+secrets/
+*.log
+data/
+artifacts/
+model.tar.gz
+*.parquet
+
+# IDE & OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Obsidian local vault state
+.obsidian/
+
+# Internal workflow, personal trackers & cohort reference handouts
+AGENTS.md
+docs/0- DEPI - Capstone AWS Machine Learning Project.md
+docs/DEPI - GitHub Submission Requirements & Infographic Prompt.md
+docs/AI & Data Engineering on AWS - Linking Manufacturing Defects to Operating Conditions and Causal Evidence.md
+docs/references/
