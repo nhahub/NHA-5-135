@@ -15,7 +15,7 @@ tags:
 **Authoritative Proposal:** [Project_Proposal.md](Project_Proposal.md)
 
 > [!IMPORTANT]
-> All specifications below represent the **Recommended Baseline** (`PLANNED` / `RECOMMENDED`). Only the `uv` Python `3.12` scaffold and documentation tools (`doc2md`, `excalidraw_c4`) are currently `IMPLEMENTED`. `REV-01`, `REV-02`, `REV-04`–`REV-06` are adopted; resolve **`REV-03`** in [DECISIONS.md](DECISIONS.md) before Phase `P4`.
+> All specifications below represent the **Recommended Baseline** (`PLANNED` / `RECOMMENDED`). `REV-01`–`REV-06` are all `ACCEPTED` (with `REV-03` locked to **Option A** in [DECISIONS.md](DECISIONS.md)).
 
 ---
 
@@ -25,7 +25,7 @@ tags:
 |---|---|---|---|
 | **REV-01** | `P2`, `P4` | Add `run_id`, `event_type`, `event_ts`, `ingest_ts` to all 3 schemas; use per-type dedupe keys. | `ACCEPTED` |
 | **REV-02** | `P4`, `P5`, `P6` | Filter `part_at_station` on `ts_enter <= as_of AND ingest_ts <= as_of` (null `ts_exit > as_of`); use append-only DynamoDB `SK = effective_ts <= as_of` or Athena derivation. | `ACCEPTED` |
-| **REV-03** | `P4`, `P5` | **Unresolved choice (pick 1 before P4):** Option A (buffer emit `ts_exit + max_late_buffer` before Parquet write) OR Option B (Athena `LEFT JOIN` `is_complete_effective` view against `quarantine/`). | `PENDING` |
+| **REV-03** | `P4`, `P5` | **Option A:** Hold stream emission until `ts_exit + max_late_buffer` (`10 s`) before Parquet write; route late readings to `quarantine/`. | `ACCEPTED` |
 | **REV-04** | `P6` | Drop non-overlapping 95% marginal CI check; freeze S8-calibrated Bernoulli CUSUM `(p0, k, h)`; use `image_key`-clustered SEs; Bonferroni `k = 3`. | `ACCEPTED` |
 | **REV-05** | `P0`, `P3`, `P4`, `P7` | Budget `1.5 h` for `P0`, pre-cut AgentCore, commit to SageMaker **Batch Transform** (`ml.m5.large`), cap Flink at 60-min spike (or cut to `Kinesis -> Python -> pandas`), protect `2.5 h` for `P8`. | `ACCEPTED` |
 | **REV-06** | `P1`, `P3` | Use 8-way dihedral `pHash` or ResNet18 `avgpool` 512-d cosine similarity; persist `class_to_idx["def_front"]` & `threshold` in `model.tar.gz` (`metadata.json`). | `ACCEPTED` |
@@ -69,9 +69,7 @@ tags:
 ### 3.2 `as_of` Filtering & Completeness (`REV-02`, `REV-03`)
 - **Events:** Filter `event_ts <= as_of AND ingest_ts <= as_of`.
 - **In-flight `part_at_station`:** Filter `ts_enter <= as_of AND ingest_ts <= as_of`; exclude or null `ts_exit > as_of`.
-- **Late-Event Completeness (`REV-03` — pick ONE before `P4`):**
-  - *Option A:* Hold stream emission until `ts_exit + max_late_buffer` (e.g., `10 s`) so late arrivals set `complete = false` before Parquet write while routing late readings to `quarantine/`.
-  - *Option B:* Emit on watermark and compute `is_complete_effective` dynamically via an Athena `LEFT JOIN` view against `quarantine/`.
+- **Late-Event Completeness (`REV-03` — Option A Accepted):** Hold stream emission until `ts_exit + max_late_buffer` (`10 s`) so late arrivals set `complete = false` before immutable Parquet write while routing late readings to `quarantine/`.
 - **Glue & Athena:** Schema via Athena DDL (no Crawlers) + Partition Projection on `run_id`; Athena Workgroup with `EnforceWorkGroupConfiguration=true` and `BytesScannedCutoffPerQuery = 1 GB`.
 - **DynamoDB:** On-Demand table storing append-only timestamped snapshots (`SK = effective_ts`, queried with `SK <= as_of`; never mutable `active_batch`) and evidence requests with server-hardcoded `status = "PROPOSED"` (`D-12`).
 

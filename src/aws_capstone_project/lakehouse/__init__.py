@@ -1,0 +1,1 @@
+"""AWS Glue DDL + Partition Projection, Athena queries, and DynamoDB state (Phase P5)."""

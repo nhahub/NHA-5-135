@@ -4,13 +4,26 @@ version = "0.1.0"
 description = "Linking Manufacturing Defects to Operating Conditions and Causal Evidence — DEPI AWS Final Project"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "boto3>=1.35.0",
+    "imagehash>=4.3.1",
+    "numpy>=2.0.0",
+    "pandas>=2.2.0",
+    "pillow>=10.4.0",
+    "pyarrow>=17.0.0",
+    "pydantic>=2.9.0",
+    "scipy>=1.14.0",
+    "statsmodels>=0.14.0",
+]
 
 [project.scripts]
 aws-capstone-project = "aws_capstone_project:main"
 doc2md = "aws_capstone_project.tools.doc2md:main"
 
 [dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+]
 docs = [
     "pymupdf4llm>=0.0.17",
 ]

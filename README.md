@@ -7,6 +7,7 @@ An AWS data engineering and causal-inference pipeline that links inspected manuf
 > [!NOTE]
 > - **Project Proposal:** [Project_Proposal.md](Project_Proposal.md)
 > - **Engineering Specification:** [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md)
+> - **KPI & Verification Report:** [docs/KPI_REPORT.md](docs/KPI_REPORT.md)
 > - **Decisions & Build Log:** [DECISIONS.md](DECISIONS.md)
 > - **C4 Architecture:** [C4 Architecture Hub](docs/architecture/c4/README.md) · [Architecture Overview](docs/architecture/c4/architecture-overview.md) · [ADRs](docs/architecture/c4/architecture-decisions.md)
 > - **Infographic:** [infographic.png](infographic/infographic.png) · [infographic.pdf](infographic/infographic.pdf)
