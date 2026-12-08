@@ -1,0 +1,20 @@
+[project]
+name = "aws-capstone-project"
+version = "0.1.0"
+description = "Linking Manufacturing Defects to Operating Conditions and Causal Evidence — DEPI AWS Final Project"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+aws-capstone-project = "aws_capstone_project:main"
+doc2md = "aws_capstone_project.tools.doc2md:main"
+
+[dependency-groups]
+docs = [
+    "pymupdf4llm>=0.0.17",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
