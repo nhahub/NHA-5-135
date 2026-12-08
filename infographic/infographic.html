@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>DEPI Final Project Infographic — Linking Manufacturing Defects to Operating Conditions &amp; Causal Evidence</title>
+  <style>
+    @page {
+      size: 2560px 1440px;
+      margin: 0;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 2560px;
+      height: 1440px;
+      overflow: hidden;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 52%, #f0f9ff 100%);
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :root {
+      --blue: #1e3a8a;
+      --blue-mid: #2563eb;
+      --purple: #6d28d9;
+      --cyan: #0891b2;
+      --orange: #ea580c;
+      --green: #059669;
+      --slate: #334155;
+      --muted: #64748b;
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --border: rgba(30, 58, 138, 0.12);
+    }
+
+    .canvas {
+      width: 2560px;
+      height: 1440px;
+      padding: 28px 40px 28px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* HEADER (~8% height = ~116px) */
+    .header {
+      height: 116px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 28px;
+      background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 60%, #312e81 100%);
+      border-radius: 18px;
+      color: #ffffff;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    }
+
+    .depi-brand {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding-right: 28px;
+      border-right: 1px solid rgba(255, 255, 255, 0.22);
+      flex-shrink: 0;
+    }
+    .depi-wordmark {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .depi-org {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #e0f2fe;
+    }
+    .depi-track {
+      font-size: 15px;
+      font-weight: 600;
+      color: #38bdf8;
+    }
+
+    .title-block {
+      flex: 1;
+      padding: 0 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .title-block h1 {
+      font-size: 31px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: #ffffff;
+    }
+    .title-block p {
+      font-size: 16px;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .repo-pill {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+    .status-pill {
+      font-size: 13px;
+      color: #a7f3d0;
+      font-weight: 600;
+    }
+
+    /* MAIN LEFT-TO-RIGHT ROADMAP */
+    .roadmap-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 470px 36px 470px 36px 900px 36px 532px;
+      align-items: stretch;
+      min-height: 0;
+    }
+
+    .connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card.grow {
+      flex: 1;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .icon-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .bg-blue { background: rgba(37, 99, 235, 0.12); color: var(--blue-mid); }
+    .bg-purple { background: rgba(109, 40, 217, 0.12); color: var(--purple); }
+    .bg-cyan { background: rgba(8, 145, 178, 0.12); color: var(--cyan); }
+    .bg-orange { background: rgba(234, 88, 12, 0.12); color: var(--orange); }
+    .bg-green { background: rgba(5, 150, 105, 0.12); color: var(--green); }
+
+    .card-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.01em;
+    }
+    .card-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bullet-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 15.5px;
+      line-height: 1.42;
+      color: var(--slate);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 7px;
+      flex-shrink: 0;
+    }
+    .dot-blue { background: var(--blue-mid); }
+    .dot-purple { background: var(--purple); }
+    .dot-cyan { background: var(--cyan); }
+    .dot-orange { background: var(--orange); }
+    .dot-green { background: var(--green); }
+
+    .guard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .guard-item {
+      background: #f8fafc;
+      border: 1px solid rgba(30, 58, 138, 0.12);
+      border-left: 4px solid var(--blue-mid);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .guard-item.orange { border-left-color: var(--orange); }
+    .guard-item.purple { border-left-color: var(--purple); }
+    .guard-item.green { border-left-color: var(--green); }
+    .guard-item strong {
+      display: block;
+      font-size: 14px;
+      color: #0f172a;
+      margin-bottom: 3px;
+    }
+    .guard-item span {
+      font-size: 13px;
+      color: var(--slate);
+      line-height: 1.3;
+      display: block;
+    }
+
+    .scenario-box {
+      border-radius: 12px;
+      padding: 12px 14px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      background: #f8fafc;
+    }
+    .scenario-box.s1 {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.06), rgba(8, 145, 178, 0.06));
+      border-color: rgba(37, 99, 235, 0.22);
+    }
+    .scenario-box.s8 {
+      background: linear-gradient(135deg, rgba(5, 150, 105, 0.06), rgba(8, 145, 178, 0.06));
+      border-color: rgba(5, 150, 105, 0.22);
+    }
+    .scenario-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 5px;
+      letter-spacing: 0.03em;
+    }
+    .tag-blue { background: var(--blue-mid); color: #fff; }
+    .tag-green { background: var(--green); color: #fff; }
+    .tag-orange { background: var(--orange); color: #fff; }
+    .tag-purple { background: var(--purple); color: #fff; }
+
+    .scenario-box p {
+      font-size: 14.5px;
+      line-height: 1.38;
+      color: var(--slate);
+    }
+
+    /* ARCHITECTURE 5-LAYER STACK */
+    .arch-layers {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      flex: 1;
+    }
+    .layer-row {
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      gap: 14px;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      border-radius: 13px;
+      padding: 12px 16px;
+    }
+    .layer-row.highlight {
+      background: linear-gradient(90deg, rgba(109, 40, 217, 0.06), rgba(37, 99, 235, 0.05));
+      border-color: rgba(109, 40, 217, 0.24);
+    }
+    .layer-label {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      border-right: 2px solid rgba(30, 58, 138, 0.14);
+      padding-right: 12px;
+    }
+    .layer-num {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--blue-mid);
+    }
+    .layer-name {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .layer-nodes {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: nowrap;
+    }
+    .node {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-radius: 10px;
+      padding: 9px 11px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .node strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+    .node span {
+      display: block;
+      font-size: 12.2px;
+      color: var(--slate);
+      line-height: 1.28;
+    }
+    .node-arrow {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    /* AI + STATS SPLIT CARD */
+    .ai-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .ai-box {
+      border-radius: 12px;
+      padding: 13px 15px;
+      background: #f8fafc;
+      border: 1px solid rgba(15, 23, 42, 0.09);
+    }
+    .ai-box h4 {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--purple);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ai-box.stats h4 {
+      color: var(--cyan);
+    }
+    .ai-box ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13.5px;
+      color: var(--slate);
+      line-height: 1.32;
+    }
+
+    /* TECH STACK BADGES */
+    .badges-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .badge {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+    }
+    .badge.aws {
+      background: rgba(234, 88, 12, 0.1);
+      color: #9a3412;
+      border-color: rgba(234, 88, 12, 0.25);
+    }
+    .badge.ml {
+      background: rgba(109, 40, 217, 0.1);
+      color: #5b21b6;
+      border-color: rgba(109, 40, 217, 0.25);
+    }
+    .badge.py {
+      background: rgba(37, 99, 235, 0.1);
+      color: #1e40af;
+      border-color: rgba(37, 99, 235, 0.25);
+    }
+
+    /* TIMELINE */
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .t-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 54px;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: #f8fafc;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      font-size: 13.5px;
+    }
+    .t-phase {
+      font-weight: 800;
+      color: #ffffff;
+      background: var(--blue);
+      text-align: center;
+      padding: 3px 0;
+      border-radius: 6px;
+      font-size: 12.5px;
+    }
+    .t-phase.ai { background: var(--purple); }
+    .t-phase.eval { background: var(--green); }
+    .t-desc {
+      color: #0f172a;
+      font-weight: 600;
+    }
+    .t-hrs {
+      text-align: right;
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    /* BOTTOM OUTCOMES + FUTURE STRIP */
+    .bottom-strip {
+      height: 196px;
+      display: grid;
+      grid-template-columns: 1fr 480px;
+      gap: 20px;
+    }
+    .outcomes-card {
+      background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 18px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+    }
+    .outcomes-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .outcomes-head h3 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #f8fafc;
+    }
+    .target-note {
+      font-size: 13px;
+      font-weight: 700;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+    }
+    .kpi-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-id {
+      font-size: 12px;
+      font-weight: 800;
+      color: #34d399;
+      letter-spacing: 0.05em;
+    }
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+    .kpi-lbl {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.25;
+    }
+
+    .future-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+    .future-items {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 14px;
+    }
+    .future-item {
+      font-size: 13.5px;
+      color: var(--slate);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <!-- TOP HEADER (~8% HEIGHT) -->
+    <header class="header">
+      <div class="depi-brand">
+        <svg width="58" height="58" viewBox="0 0 64 64" fill="none" aria-label="DEPI Wordmark">
+          <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#depiGrad)" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>
+          <path d="M16 44V20H28C36 20 41 25 41 32C41 39 36 44 28 44H16Z" stroke="#FFFFFF" stroke-width="4.2" stroke-linejoin="round"/>
+          <circle cx="48" cy="22" r="4.5" fill="#38BDF8"/>
+          <path d="M48 30V44" stroke="#38BDF8" stroke-width="4.2" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="depiGrad" x1="2" y1="2" x2="62" y2="62" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#2563EB"/>
+              <stop offset="1" stop-color="#6D28D9"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="depi-wordmark">
+          <span class="depi-org">DEPI · Digital Egypt Pioneers Initiative</span>
+          <span class="depi-track">Track: AI &amp; Data Engineering on AWS</span>
+        </div>
+      </div>
+
+      <div class="title-block">
+        <h1>Linking Manufacturing Defects to Operating Conditions &amp; Causal Evidence</h1>
+        <p>Part-level AWS telemetry, computer vision, and guarded Bedrock causal reasoning without temporal leakage</p>
+      </div>
+
+      <div class="header-meta">
+        <span class="repo-pill">DEPI Final Project · NHA-5-135</span>
+        <span class="status-pill">Baseline Architecture · 9 Phases (P0–P8)</span>
+      </div>
+    </header>
+
+    <!-- LEFT-TO-RIGHT ROADMAP -->
+    <main class="roadmap-grid">
+      <!-- COLUMN 1: PROBLEM & CORE GUARDS -->
+      <section class="col">
+        <div class="card">
+          <div class="card-head">
+            <div class="icon-badge bg-orange">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </div>
+            <div>
+              <div class="card-sub">01 · Business Problem</div>
+              <div class="card-title">Why Isolated Vision Fails</div>
+            </div>
+          </div>
+          <ul class="bullet-list">
+            <li><span class="dot dot-orange"></span><span><strong>No Root Cause:</strong> Classifying impellers (<code>def_front</code> / <code>ok_front</code>) tells <em>what</em> failed, not <em>why</em> defect rates jumped.</span></li>
+            <li><span class="dot dot-orange"></span><span><strong>Cross-Part Leakage:</strong> Coarse shift averages misalign sensor windows to the wrong part.</span></li>
+            <li><span class="dot dot-orange"></span><span><strong>Correlation ≠ Causation:</strong> LLMs without statistical guards invent false single causes or leak future events.</span></li>
+          </ul>
+        </div>
+
+        <div class="card grow">
+          <div class="card-head">
+            <div class="icon-badge bg-blue">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="card-sub">02 · Non-Negotiable Guards</div>
+              <div class="card-title">4 Integrity Principles</div>
+            </div>
+          </div>
+          <div class="guard-grid">
+            <div class="guard-item">
+              <strong>Part-Only Attribution</strong>
+              <span>Strict <code>part_id</code> join to own image, <code>M1</code> window &amp; batch.</span>
+            </div>
+            <div class="guard-item purple">
+              <strong>Strict <code>as_of</code> Guard</strong>
+              <span>Zero future events, <code>ingest_ts</code>, or <code>SK &gt; as_of</code> leakage.</span>
+            </div>
+            <div class="guard-item green">
+              <strong>Typed Evidence Claims</strong>
+              <span><code>OBSERVED</code> / <code>INFERRED</code> / <code>HYPOTHESIS</code> + <code>PROPOSED</code> DDB only.</span>
+            </div>
+            <div class="guard-item orange">
+              <strong>Simulation Only</strong>
+              <span>Zero PLC/machine contact; zero AWS creds in Kaggle.</span>
+            </div>
+          </div>
+          <ul class="bullet-list" style="margin-top: 4px;">
+            <li><span class="dot dot-blue"></span><span><strong>Target Users:</strong> Quality &amp; Manufacturing Engineers investigating shift defect spikes safely.</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- CONNECTOR 1 -->
+      <div class="connector">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0891b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="12" x2="20" y2="12"/><polyline points="14 6 20 12 14 18"/>
+        </svg>
+      </div>
+
+      <!-- COLUMN 2: SOLUTION & EVALUATION SCENARIOS -->
+      <section class="col">
+        <div class="card">
+          <div class="card-head">
+            <div class="icon-badge bg-cyan">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+            </div>
+            <div>
+              <div class="card-sub">03 · Proposed Solution</div>
+              <div class="card-title">Part-Centric Causal Pipeline</div>
+            </div>
+          </div>
+          <ul class="bullet-list">
+            <li><span class="dot dot-cyan"></span><span><strong>Cached Vision Scoring:</strong> Kaggle ResNet18 scored once via SageMaker Batch Transform (<code>$0</code> idle).</span></li>
+            <li><span class="dot dot-cyan"></span><span><strong>Deterministic Linkage:</strong> Align <code>10 Hz</code> <code>M1</code> windows <code>[ts_enter, ts_exit)</code> without zero-imputation.</span></li>
+            <li><span class="dot dot-cyan"></span><span><strong>LLM + Math Split:</strong> Bedrock synthesizes; Python computes clustered LogReg &amp; CUSUM.</span></li>
+          </ul>
+        </div>
+
+        <div class="card grow">
+          <div class="card-head">
+            <div class="icon-badge bg-purple">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+              </svg>
+            </div>
+            <div>
+              <div class="card-sub">04 · Core Evaluation Scenarios</div>
+              <div class="card-title">S1 Batch Shift vs. S8 Null</div>
+            </div>
+          </div>
+
+          <div class="scenario-box s1">
+            <span class="scenario-tag tag-blue">S1 · BATCH SHIFT (1,000 PARTS/RUN)</span>
+            <p>Parts 1–500 Batch A (<strong>p = 0.10</strong>) → 501–1000 Batch B (<strong>p = 0.18</strong>), sensors nominal → agent ranks <strong>material batch #1</strong>.</p>
+          </div>
+
+          <div class="scenario-box s8">
+            <span class="scenario-tag tag-green">S8 · NULL BASELINE (1,000 PARTS/RUN)</span>
+            <p>Single batch (<strong>p = 0.10</strong> throughout), nominal sensors → reports <strong>normal variation</strong> with zero false alarms.</p>
+          </div>
+
+          <div class="scenario-box">
+            <span class="scenario-tag tag-orange">CONFOUNDING &amp; DISTRACTOR GUARDS</span>
+            <p><strong>Vibration</strong> channel is a nominal distractor. <code>parts_since_maintenance</code> correlates at <strong>r ≈ 0.866</strong> with batch → flagged as <code>HYPOTHESIS-NEEDS-EXPERIMENT</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONNECTOR 2 -->
+      <div class="connector">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0891b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="12" x2="20" y2="12"/><polyline points="14 6 20 12 14 18"/>
+        </svg>
+      </div>
+
+      <!-- COLUMN 3: 5-LAYER SYSTEM ARCHITECTURE + AI COMPONENTS -->
+      <section class="col">
+        <div class="card grow">
+          <div class="card-head">
+            <div class="icon-badge bg-blue">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+              </svg>
+            </div>
+            <div>
+              <div class="card-sub">05 · Technical Architecture (5 Layers · AWS us-east-1)</div>
+              <div class="card-title">End-to-End Data, Lakehouse &amp; Causal Agent Flow</div>
+            </div>
+          </div>
+
+          <div class="arch-layers">
+            <div class="layer-row">
+              <div class="layer-label">
+                <span class="layer-num">Layer 1 · Vision</span>
+                <span class="layer-name">ML &amp; Batch Score</span>
+              </div>
+              <div class="layer-nodes">
+                <div class="node">
+                  <strong>Kaggle GPU ResNet18</strong>
+                  <span>6,633 train / 715 test (300×300); 8-way dihedral pHash; zero AWS creds</span>
+                </div>
+                <span class="node-arrow">→</span>
+                <div class="node">
+                  <strong>S3 Artifacts</strong>
+                  <span><code>model.tar.gz</code> (<code>class_to_idx</code> + F1 threshold)</span>
+                </div>
+                <span class="node-arrow">→</span>
+                <div class="node">
+                  <strong>SageMaker Batch Transform</strong>
+                  <span>1× <code>ml.m5.large</code> caches 715 scores ($0 idle)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="layer-row">
+              <div class="layer-label">
+                <span class="layer-num">Layer 2 · Stream</span>
+                <span class="layer-name">Simulate &amp; Ingest</span>
+              </div>
+              <div class="layer-nodes">
+                <div class="node">
+                  <strong>10 Hz Line Simulator</strong>
+                  <span>M1 (~2s dwell) + CAM1; 3 ch + faults; Pre-Fault Oracle</span>
+                </div>
+                <span class="node-arrow">→</span>
+                <div class="node">
+                  <strong>Kinesis Data Streams</strong>
+                  <span>1 shard · <code>PutRecords</code> (~750 rec/s, <code>REV-01</code>)</span>
+                </div>
+                <span class="node-arrow">→</span>
+                <div class="node">
+                  <strong>Python + Pandas Join</strong>
+                  <span>Dedupe, <code>ddof=1</code>, no imputation (opt. 60m Flink)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="layer-row">
+              <div class="layer-label">
+                <span class="layer-num">Layer 3 · Lakehouse</span>
+                <span class="layer-name">Storage &amp; State</span>
+              </div>
+              <div class="layer-nodes">
+                <div class="node">
+                  <strong>S3 Snappy Parquet</strong>
+                  <span>7 prefixes (<code>lake/</code>, <code>quarantine/</code>, <code>docs/</code>); 1 file/run</span>
+                </div>
+                <span class="node-arrow">→</span>
+                <div class="node">
+                  <strong>Glue DDL + Athena</strong>
+                  <span>Partition Projection; 1 GB scan cap; <code>as_of</code> SQL</span>
+                </div>
+                <span class="node-arrow">→</span>
+                <div class="node">
+                  <strong>Amazon DynamoDB</strong>
+                  <span>Append-only <code>SK &lt;= as_of</code> + <code>PROPOSED</code> requests</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="layer-row highlight">
+              <div class="layer-label">
+                <span class="layer-num" style="color: var(--purple);">Layer 4–5 · AI Core</span>
+                <span class="layer-name">Guarded Agent</span>
+              </div>
+              <div class="layer-nodes">
+                <div class="node">
+                  <strong>Bedrock <code>converse()</code></strong>
+                  <span>Claude 4.5/4.6; 6 Pydantic tools; zero raw SQL</span>
+                </div>
+                <span class="node-arrow">→</span>
+                <div class="node">
+                  <strong>Deterministic Scorer</strong>
+                  <span>LogReg (<code>image_key</code> SEs, Bonferroni k=3) + CUSUM</span>
+                </div>
+                <span class="node-arrow">→</span>
+                <div class="node">
+                  <strong>Evidence Verifier</strong>
+                  <span>Validates <code>evidence_id</code>s &amp; typed claim rules</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ai-split">
+            <div class="ai-box">
+              <h4>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 2a4 4 0 0 1 4 4v2h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4z"/></svg>
+                6 Guarded Bedrock Tools
+              </h4>
+              <ul>
+                <li>• <code>defect_rate_by_batch_and_window</code> &amp; <code>sensor_summaries</code></li>
+                <li>• <code>maintenance_history</code> &amp; <code>hypothesis_scorer</code></li>
+                <li>• <code>manual_lookup</code> (S3 <code>docs/</code>) &amp; <code>propose_evidence_request</code></li>
+              </ul>
+            </div>
+            <div class="ai-box stats">
+              <h4>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                Statistical Rigor &amp; Verification
+              </h4>
+              <ul>
+                <li>• <strong>Sample Guard:</strong> <code>N &lt; 200</code> or <code>&lt; 20</code> defects → <code>inconclusive</code></li>
+                <li>• <strong>Frozen CUSUM:</strong> S8-calibrated <code>(p0, k, h)</code> (&lt; 2% false alarm)</li>
+                <li>• <strong>Zero Hallucination:</strong> Every cited <code>evidence_id</code> checked in pool</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONNECTOR 3 -->
+      <div class="connector">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0891b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="12" x2="20" y2="12"/><polyline points="14 6 20 12 14 18"/>
+        </svg>
+      </div>
+
+      <!-- COLUMN 4: TECH STACK & PHASED TIMELINE -->
+      <section class="col">
+        <div class="card">
+          <div class="card-head">
+            <div class="icon-badge bg-cyan">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+              </svg>
+            </div>
+            <div>
+              <div class="card-sub">06 · Technology Stack</div>
+              <div class="card-title">Verified Baseline Stack</div>
+            </div>
+          </div>
+          <div class="badges-wrap">
+            <span class="badge py">Python 3.12</span>
+            <span class="badge ml">PyTorch · ResNet18</span>
+            <span class="badge py">Pandas</span>
+            <span class="badge py">Statsmodels</span>
+            <span class="badge py">Pydantic</span>
+            <span class="badge py">Boto3</span>
+            <span class="badge ml">Kaggle GPU</span>
+            <span class="badge aws">Amazon S3</span>
+            <span class="badge aws">SageMaker Batch</span>
+            <span class="badge aws">Kinesis Streams</span>
+            <span class="badge aws">AWS Glue &amp; Athena</span>
+            <span class="badge aws">Amazon DynamoDB</span>
+            <span class="badge aws">Amazon Bedrock</span>
+            <span class="badge">GitHub</span>
+          </div>
+        </div>
+
+        <div class="card grow">
+          <div class="card-head">
+            <div class="icon-badge bg-green">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <div>
+              <div class="card-sub">07 · Delivery &amp; Deployment</div>
+              <div class="card-title">Phased Roadmap (P0–P8 · 21.5 h)</div>
+            </div>
+          </div>
+          <div class="timeline-list">
+            <div class="t-row"><span class="t-phase">P0</span><span class="t-desc">AWS Bootstrap, IAM &amp; $40 Budget Guard</span><span class="t-hrs">1.5 h</span></div>
+            <div class="t-row"><span class="t-phase ai">P1</span><span class="t-desc">Kaggle ResNet18 &amp; Dihedral pHash Audit</span><span class="t-hrs">3.5 h</span></div>
+            <div class="t-row"><span class="t-phase">P2</span><span class="t-desc">10 Hz Simulator, Faults &amp; Pre-Fault Oracle</span><span class="t-hrs">3.5 h</span></div>
+            <div class="t-row"><span class="t-phase ai">P3</span><span class="t-desc">SageMaker Batch Transform (715 Scores)</span><span class="t-hrs">2.0 h</span></div>
+            <div class="t-row"><span class="t-phase">P4</span><span class="t-desc">Kinesis PutRecords → Pandas Parquet</span><span class="t-hrs">1.5 h</span></div>
+            <div class="t-row"><span class="t-phase">P5</span><span class="t-desc">Glue DDL, Partition Proj. &amp; Athena 1 GB</span><span class="t-hrs">1.5 h</span></div>
+            <div class="t-row"><span class="t-phase ai">P6</span><span class="t-desc">Clustered LogReg, CUSUM &amp; 6 as_of Tools</span><span class="t-hrs">3.0 h</span></div>
+            <div class="t-row"><span class="t-phase ai">P7</span><span class="t-desc">Bedrock converse() + Evidence Verifier</span><span class="t-hrs">2.5 h</span></div>
+            <div class="t-row"><span class="t-phase eval">P8</span><span class="t-desc">S1×5 / S8×5 Eval, Demo &amp; $0 Teardown</span><span class="t-hrs">2.5 h</span></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM STRIP: PROJECT OUTCOMES & FUTURE WORK -->
+    <footer class="bottom-strip">
+      <div class="outcomes-card">
+        <div class="outcomes-head">
+          <h3>08 · PROJECT OUTCOMES &amp; VERIFICATION TARGETS (OBJ-1 – OBJ-6)</h3>
+          <span class="target-note">Baseline Targets · Pre-Execution Spec</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <span class="kpi-id">OBJ-1 · VISION</span>
+            <span class="kpi-val">P ≥ 0.88 · R ≥ 0.85</span>
+            <span class="kpi-lbl">715 test split + leakage report</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-id">OBJ-2 · LINKAGE</span>
+            <span class="kpi-val">100% Clean</span>
+            <span class="kpi-lbl">Exact match vs. manifest oracle</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-id">OBJ-3 · ATHENA</span>
+            <span class="kpi-val">≤ 3.5 s</span>
+            <span class="kpi-lbl">Batch query (1 GB enforced cap)</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-id">OBJ-4 · CAUSAL</span>
+            <span class="kpi-val">≥ 9 / 10</span>
+            <span class="kpi-lbl">5×S1 batch #1 &amp; 5×S8 null pass</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-id">OBJ-5 · AS_OF</span>
+            <span class="kpi-val">100% Pass</span>
+            <span class="kpi-lbl">Metamorphic anti-leakage tests</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-id">OBJ-6 · COST</span>
+            <span class="kpi-val">&lt; $50 Cap</span>
+            <span class="kpi-lbl">~$1.20–$4.00 est. + $0 teardown</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="future-card">
+        <div class="card-head" style="padding-bottom: 8px;">
+          <div class="icon-badge bg-purple" style="width: 34px; height: 34px;">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"/><path d="M12 5l7 7-7 7"/>
+            </svg>
+          </div>
+          <div>
+            <div class="card-sub">09 · Future Improvements</div>
+            <div class="card-title" style="font-size: 17px;">Planned Post-Baseline Extensions</div>
+          </div>
+        </div>
+        <div class="future-items">
+          <div class="future-item"><span class="dot dot-purple"></span>Multi-cause scenarios (S2–S7)</div>
+          <div class="future-item"><span class="dot dot-cyan"></span>Rogan–Gladen camera shift</div>
+          <div class="future-item"><span class="dot dot-blue"></span>Managed Flink window scaling</div>
+          <div class="future-item"><span class="dot dot-green"></span>Experiment outcome tracking</div>
+        </div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
