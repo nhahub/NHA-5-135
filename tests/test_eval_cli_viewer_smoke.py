@@ -102,3 +102,22 @@ def test_cli_demo_offline_smoke_and_viewer_apptest(
     step_btns[0].click().run()
     assert not at_preview.exception
     assert int(at_preview.session_state["part_cursor"]) >= before_cursor + 1
+
+    # 4) Verify S3 part image loader with moto and Inspect ❌ click switches to Tab 2
+    from moto import mock_aws
+    import boto3
+    from aws_capstone_project.viewer.app import TAB_INV, _load_part_image_bytes
+
+    _load_part_image_bytes.clear()
+    with mock_aws():
+        s3 = boto3.client("s3", region_name="us-east-1")
+        s3.create_bucket(Bucket="test-img-bkt")
+        s3.put_object(Bucket="test-img-bkt", Key="images/test_715/def_front/sample.jpeg", Body=b"JPEG_BYTES")
+        assert _load_part_image_bytes("def_front/sample.jpeg", "test-img-bkt", "us-east-1") == b"JPEG_BYTES"
+        assert _load_part_image_bytes("def_front/missing.jpeg", "test-img-bkt", "us-east-1") is None
+
+    insp_btns = [b for b in at_preview.button if "Inspect ❌" in b.label]
+    if insp_btns:
+        insp_btns[0].click().run()
+        assert not at_preview.exception
+        assert at_preview.session_state["nav_tabs"] == TAB_INV

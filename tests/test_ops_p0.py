@@ -459,3 +459,14 @@ def test_check_running_resources_dry_run_without_credentials(dummy_session: boto
     assert report["dry_run"] is True
     assert report["credentials_available"] is False
     assert report["active_billable_count"] == 0
+
+
+def test_deploy_ecs_dry_run_plan() -> None:
+    from aws_capstone_project.ops.deploy_ecs import deploy_viewer_to_ecs
+
+    res = deploy_viewer_to_ecs(env="dev", region="us-east-1", dry_run=True)
+    assert res["dry_run"] is True
+    plan = res["plan"]
+    assert plan["stack_name"] == "rcia-dev-ecs"
+    assert plan["ecr_repository"] == "rcia-dev-viewer"
+    assert plan["parameters"]["IngressCidr"] == "0.0.0.0/0"

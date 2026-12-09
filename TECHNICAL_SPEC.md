@@ -1,7 +1,7 @@
 ---
 title: "Technical Specification — DEPI AWS Capstone"
 type: technical-spec
-status: pre-build
+status: implemented
 tags:
   - spec
   - engineering
@@ -145,3 +145,8 @@ tags:
 | **P8** | 10 eval runs (`S1×5`, `S8×5`), `OBJ-5` metamorphic tests, demo MP4, teardown | **2.5 h** | Reduce eval seeds `5 -> 3` if needed |
 
 - **Cut Order:** (1) AgentCore pre-cut → (2) Batch Transform pre-decided → (3) Hard 60-min Flink abort → (4) Eval seeds `5 -> 3` → (5) Never cut `P8` teardown & demo.
+
+### Cloud Hosting (`ECS Fargate + Public ALB`)
+- **Stack & Automation:** `infra/ecs-fargate.yaml` + `Dockerfile` + `src/aws_capstone_project/ops/deploy_ecs.py` (`deploy-ecs` CLI).
+- **Runtime:** `ECS Fargate` (`0.5 vCPU`, `1 GB` RAM) behind a public `ALB` (`:80` -> `:8501`) serving the Factorio `1 part/sec` Streamlit viewer (`viewer/app.py`) with S3 part image preview (`images/test_715/`) and live Bedrock Nova Pro + DynamoDB investigation.
+- **IAM Permissions:** Task role scoped to S3 (`GetObject`, `ListBucket`, `GetBucketLocation`, `PutObject` for Athena results), Glue/Athena (`StartQueryExecution`, `GetQueryResults`, etc.), DynamoDB (`Query`, `PutItem`, `UpdateItem`), and Bedrock (`InvokeModel`, `Converse`).

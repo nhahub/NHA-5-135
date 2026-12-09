@@ -22,6 +22,10 @@ _SUBCOMMANDS: dict[str, tuple[str, str]] = {
         "aws_capstone_project.ops.check_running_resources",
         "Audit and optionally tear down active/billable AWS resources.",
     ),
+    "deploy-ecs": (
+        "aws_capstone_project.ops.deploy_ecs",
+        "Build, push to ECR, and deploy the ECS Fargate + ALB Factorio viewer.",
+    ),
     "batch-transform": (
         "aws_capstone_project.ml.batch_transform",
         "Upload model/test images and run SageMaker Batch Transform (ml.m5.large).",

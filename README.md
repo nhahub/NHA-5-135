@@ -10,7 +10,7 @@ An AWS data engineering and causal-inference pipeline that links inspected manuf
 > - **KPI & Verification Report:** [docs/KPI_REPORT.md](docs/KPI_REPORT.md)
 > - **Decisions & Build Log:** [DECISIONS.md](DECISIONS.md)
 > - **C4 Architecture:** [C4 Architecture Hub](docs/architecture/c4/README.md) · [Architecture Overview](docs/architecture/c4/architecture-overview.md) · [ADRs](docs/architecture/c4/architecture-decisions.md)
-> - **Infographic:** [infographic.png](infographic/infographic.png) · [infographic.pdf](infographic/infographic.pdf)
+> - **Infographic:** [Infographic.pdf](infographic/Infographic.pdf)
 > - **Presentation:** [presentation.pptx](presentation/presentation.pptx) · [presentation.pdf](presentation/presentation.pdf)
 
 ---
@@ -33,11 +33,15 @@ flowchart LR
     S3M -->|"Batch Transform (1x)"| S3S["S3: Cached 715 Scores"]
     S3S --> SIM["Local Simulator + Manifest<br/>(10 Hz M1 + CAM1 + Faults)"]
     SIM -->|"PutRecords (~750 rec/s)"| KIN["Kinesis (1 Shard)"]
-    KIN -->|"Python Consumer + Pandas<br/>(or 60m Flink Spike)"| S3L["S3 Parquet:<br/>lake/ & quarantine/"]
+    KIN -->|"Python Consumer<br/>(StreamMicroBatcher)"| S3L["S3 Parquet:<br/>lake/ & quarantine/"]
     S3L -->|"Athena DDL + Partition Proj.<br/>(1 GB limit)"| ATH["Glue + Athena"]
     SIM -->|"SK snapshots"| DDB["DynamoDB"]
-    ATH -->|"as_of tools"| AGT["Local Bedrock Agent<br/>(Converse + LogReg/CUSUM + Verifier)"]
+    ATH -->|"as_of tools"| AGT["Bedrock Nova Agent<br/>(Converse + LogReg/CUSUM + Verifier)"]
     DDB -->|"SK<=as_of / PROPOSED"| AGT
+    S3M -->|"S3 Part Images"| ECS["ECS Fargate + ALB<br/>(Factorio 1/s Viewer)"]
+    ATH --> ECS
+    DDB --> ECS
+    AGT --> ECS
 ```
 
 > [!TIP]
@@ -74,8 +78,14 @@ flowchart LR
   ```bash
   uv run python scripts/excalidraw_c4.py
   ```
-- **Run Offline End-to-End Demo & Slim Viewer:**
+- **Run End-to-End Demo & Factorio `1 part/sec` Viewer:**
   ```bash
   uv run aws-capstone-demo --mode offline --output-dir outputs/demo
+  uv run aws-capstone-demo --mode live --use-kinesis --output-dir outputs/demo
   uv run aws-capstone-project viewer -- --output-dir outputs/demo
+  ```
+- **Deploy Cloud Viewer (`ECS Fargate + ALB`) & Audit Resources:**
+  ```bash
+  uv run aws-capstone-project deploy-ecs --env dev --region us-east-1
+  uv run aws-capstone-project check-resources --region us-east-1
   ```

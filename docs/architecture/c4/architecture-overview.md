@@ -76,10 +76,14 @@ flowchart LR
     SIM -->|"SK snapshots"| DDB["DynamoDB (On-Demand)"]
     KIN -->|"Python Consumer + Pandas<br/>(or 60m Flink spike)"| PARQ["S3 Parquet:<br/>lake/ & quarantine/"]
     PARQ -->|"Athena DDL + Partition Proj.<br/>(1 GB limit)"| ATH["Glue + Athena"]
-    ATH -->|"as_of tools"| AGT["Local Bedrock Agent<br/>(Converse + Pydantic + Scorer)"]
+    ATH -->|"as_of tools"| AGT["Bedrock Nova Agent<br/>(Converse + Pydantic + Scorer)"]
     DDB -->|"SK<=as_of / PROPOSED"| AGT
     AGT <-->|"Converse toolConfig"| BED["Bedrock Runtime"]
     AGT -->|"evidence_id + Typed Verifier"| RPT["Verified Evidence Report"]
+    S3M -->|"S3 Part Images"| ECS["ECS Fargate + Public ALB<br/>(Factorio 1/s Streamlit Viewer)"]
+    ATH --> ECS
+    DDB --> ECS
+    AGT --> ECS
 ```
 
 ```mermaid

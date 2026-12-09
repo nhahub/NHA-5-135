@@ -591,7 +591,7 @@ def _build_scene_from_specs(
     scene = {
         "type": "excalidraw",
         "version": 2,
-        "source": "aws-capstone-project/tools/excalidraw_c4.py",
+        "source": "scripts/excalidraw_c4.py",
         "elements": elements,
         "appState": {"gridSize": None, "viewBackgroundColor": "#ffffff"},
         "files": {},
@@ -668,7 +668,7 @@ def _c4_context_scene() -> tuple[dict[str, Any], list[tuple[str, str]]]:
         _NodeSpec(
             "bedrock",
             "Amazon Bedrock [External]",
-            "Claude Haiku 4.5 / Sonnet 4.6\nConverse toolConfig only",
+            "Amazon Nova Lite / Pro\nConverse toolConfig only",
             860,
             340,
             fill="#f1f3f5",
@@ -730,8 +730,8 @@ def _c4_container_scene() -> tuple[dict[str, Any], list[tuple[str, str]]]:
         ),
         _NodeSpec(
             "viewer",
-            "Rich CLI Demo & Streamlit Viewer",
-            "P0-P8 walkthrough + D-16 dashboard",
+            "Factorio 1/s Streamlit Viewer",
+            "ECS Fargate + ALB & CLI demo",
             60,
             430,
             fill="#e6fcf5",
@@ -767,7 +767,7 @@ def _c4_container_scene() -> tuple[dict[str, Any], list[tuple[str, str]]]:
     ]
     boundaries = [
         _BoundarySpec("kaggle_b", "Kaggle (Zero AWS Creds)", ("nb",)),
-        _BoundarySpec("local_b", "Local Workstation (uv Python 3.12)", ("sim", "consumer", "agent", "viewer")),
+        _BoundarySpec("local_b", "Local Workstation / ECS Fargate", ("sim", "consumer", "agent", "viewer")),
         _BoundarySpec("aws_b", "AWS us-east-1", ("s3", "kin", "ath")),
     ]
     edges = [
@@ -817,10 +817,10 @@ def _c4_components_data_scene() -> tuple[dict[str, Any], list[tuple[str, str]]]:
 
 def _c4_components_agent_scene() -> tuple[dict[str, Any], list[tuple[str, str]]]:
     nodes = [
-        _NodeSpec("loop", "Bedrock Converse Loop", "Haiku 4.5 / Sonnet 4.6 + retry", 60, 110),
+        _NodeSpec("loop", "Bedrock Converse Loop", "Nova Lite / Pro + retry", 60, 110),
         _NodeSpec("guard", "Pydantic + as_of Guard", "6 typed tools (zero raw SQL)", 400, 110),
-        _NodeSpec("scorer", "Deterministic Scorer", "Clustered LogReg + CUSUM", 760, 110),
-        _NodeSpec("lake", "Athena / DuckDB Backend", "REV-02 as_of SQL + in-flight", 400, 290),
+        _NodeSpec("scorer", "Deterministic Scorer", "Clustered LogReg + CUSUM h=11", 760, 110),
+        _NodeSpec("lake", "Athena / SQLite Backend", "REV-02 as_of SQL + in-flight", 400, 290),
         _NodeSpec("ddb", "DynamoDB State Store", "SNAP# <= as_of & PROPOSED REQ#", 760, 290),
         _NodeSpec("ver", "Evidence & Claim Verifier", "evidence_id pool + typed claims", 400, 460),
         _NodeSpec("rpt", "Report Renderer", "Fixed JSON + Obsidian Markdown", 760, 460),
@@ -844,12 +844,12 @@ def _c4_components_agent_scene() -> tuple[dict[str, Any], list[tuple[str, str]]]
 
 def _c4_deployment_scene() -> tuple[dict[str, Any], list[tuple[str, str]]]:
     nodes = [
-        _NodeSpec("ws", "Local Linux Workstation", "uv Python 3.12 + ~/.aws profile", 60, 110),
+        _NodeSpec("ws", "Local Linux / ECS Fargate + ALB", "uv Python 3.12 + ECR viewer", 60, 110),
         _NodeSpec("kg", "Kaggle GPU Worker", "PyTorch ResNet18 training", 60, 290),
         _NodeSpec("s3d", "S3 + Glue + Athena + DDB", "Persistent / serverless ($0 idle)", 440, 110),
         _NodeSpec("bed", "Amazon Bedrock + Budgets", "Pay-per-token + $40 monthly cap", 820, 110),
         _NodeSpec("eph", "Ephemeral Compute (Teardown)", "Batch Transform ml.m5.large + Kinesis", 440, 290),
-        _NodeSpec("aud", "check_running_resources.py", "Verifies active_billable_count == 0", 820, 290),
+        _NodeSpec("aud", "deploy_ecs.py & check_resources", "ECS deploy + active_billable == 0", 820, 290),
     ]
     boundaries = [
         _BoundarySpec("aws_p", "AWS us-east-1 Persistent/Serverless", ("s3d", "bed")),

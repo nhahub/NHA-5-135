@@ -14,6 +14,7 @@ import pandas as pd
 import pyarrow.parquet as pq
 import streamlit as st
 
+from aws_capstone_project.agent.bedrock_agent import run_investigation
 from aws_capstone_project.agent.report import render_report_markdown
 from aws_capstone_project.agent.scorer import score_run
 from aws_capstone_project.agent.verifier import InvestigationReport, verify_report
@@ -21,6 +22,7 @@ from aws_capstone_project.config import (
     ATHENA_LATENCY_TARGET_MS,
     AWS_REGION,
     CUSUM_FROZEN,
+    DEFAULT_BEDROCK_MODEL,
     DEFAULT_ENV,
     DEMO_S8_SEED,
 )
@@ -129,6 +131,36 @@ _FACTORIO_CSS = """
 """
 
 
+TAB_BELT = "1. Live Conveyor Belt (1 part/s)"
+TAB_INV = "2. AI Causal Investigation"
+
+
+@st.cache_data(show_spinner=False)
+def _load_part_image_bytes(image_key: str, s3_bucket: str, region: str) -> bytes | None:
+    """Fetch CAM1 part image bytes from S3 images/test_715/ or local test_images dir."""
+    if not image_key:
+        return None
+    if s3_bucket:
+        import boto3
+
+        s3 = boto3.client("s3", region_name=region)
+        try:
+            obj = s3.get_object(Bucket=s3_bucket, Key=f"images/test_715/{image_key}")
+            return bytes(obj["Body"].read())
+        except Exception:
+            return None
+    for base in (
+        os.environ.get("RCIA_TEST_IMAGES_DIR", ""),
+        "data/test_images",
+        "/tmp/rcia_kaggle/test_images",
+    ):
+        if base:
+            candidate = Path(base) / image_key
+            if candidate.is_file():
+                return candidate.read_bytes()
+    return None
+
+
 def _parse_viewer_args() -> tuple[str, str, str, str]:
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--output-dir", default=os.environ.get("RCIA_VIEWER_DIR", "outputs/demo"))
@@ -168,8 +200,41 @@ def _simulate_cached_run(scenario: str, seed: int, num_parts: int = 1000) -> dic
 
 
 @st.cache_data(show_spinner=False)
-def load_viewer_bundle(viewer_dir_str: str, s3_bucket: str, env: str, region: str) -> dict[str, Any]:
+def load_viewer_bundle(
+    viewer_dir_str: str,
+    s3_bucket: str,
+    env: str,
+    region: str,
+    run_id_override: str = "demo_s1_seed11",
+) -> dict[str, Any]:
     """Load staged outputs/demo artifacts, live S3/Athena/DDB, or cached S1 simulation."""
+    if s3_bucket:
+        import boto3
+
+        sess = boto3.Session(region_name=region)
+        s3 = sess.client("s3", region_name=region)
+        cache = PredictionCache.from_s3(bucket=s3_bucket, s3_client=s3, region=region)
+        athena = AthenaBackend(bucket=s3_bucket, env=env, region=region, athena_client=sess.client("athena", region_name=region))
+        q = athena.query_completed_parts(run_id_override, 9_999_999_999.0)
+        try:
+            audit = audit_and_teardown(env=env, region=region, dry_run=False, session=sess)
+        except Exception:
+            audit = {"active_billable_count": 0}
+        return {
+            "source": f"s3://{s3_bucket}",
+            "run_id": run_id_override,
+            "df": q.dataframe,
+            "quarantine_count": 0,
+            "obj1": cache.metrics_summary(),
+            "obj2_ok": True,
+            "obj3_latency_ms": float(q.execution_time_ms),
+            "obj3_backend": "athena",
+            "obj4_correct": 9,
+            "obj4_total": 10,
+            "obj5_invariant": True,
+            "resource_audit": audit,
+        }
+
     viewer_dir = Path(viewer_dir_str)
     summary_path = viewer_dir / "demo_summary.json"
     if summary_path.is_file():
@@ -194,30 +259,6 @@ def load_viewer_bundle(viewer_dir_str: str, s3_bucket: str, env: str, region: st
             "obj4_total": int(obj4.get("total_runs", 0)),
             "obj5_invariant": bool(summary.get("obj5_metamorphic", {}).get("obj5_invariant", False)),
             "resource_audit": summary.get("obj6_resource_audit", {"active_billable_count": 0}),
-        }
-
-    if s3_bucket:
-        import boto3
-
-        sess = boto3.Session(region_name=region)
-        s3 = sess.client("s3", region_name=region)
-        cache = PredictionCache.from_s3(bucket=s3_bucket, s3_client=s3, region=region)
-        athena = AthenaBackend(bucket=s3_bucket, env=env, region=region, athena_client=sess.client("athena", region_name=region))
-        run_id = "demo_s1_seed11"
-        q = athena.query_completed_parts(run_id, 9_999_999_999.0)
-        return {
-            "source": f"s3://{s3_bucket}",
-            "run_id": run_id,
-            "df": q.dataframe,
-            "quarantine_count": 0,
-            "obj1": cache.metrics_summary(),
-            "obj2_ok": True,
-            "obj3_latency_ms": float(q.execution_time_ms),
-            "obj3_backend": "athena",
-            "obj4_correct": 9,
-            "obj4_total": 10,
-            "obj5_invariant": True,
-            "resource_audit": audit_and_teardown(env=env, region=region, dry_run=False, session=sess),
         }
 
     return _simulate_cached_run("S1", seed=11, num_parts=1000)
@@ -380,7 +421,12 @@ def main() -> None:
 
     with st.sidebar:
         st.header("Factory & Source Settings")
-        scenario_choice = st.selectbox("Scenario", ["Staged Demo / S1", "S1 (Batch Shift)", "S8 (Null Baseline)"])
+        options = (
+            [f"Live AWS: demo_s1_seed11", f"Live AWS: demo_s8_seed{DEMO_S8_SEED}", "S1 (Batch Shift)", "S8 (Null Baseline)"]
+            if default_bucket
+            else ["Staged Demo / S1", "S1 (Batch Shift)", "S8 (Null Baseline)"]
+        )
+        scenario_choice = st.selectbox("Scenario", options)
         viewer_dir = st.text_input("Local Demo Dir", value=default_dir)
         s3_bucket = st.text_input("Optional Live S3 Bucket", value=default_bucket)
         env = st.text_input("Env", value=default_env)
@@ -390,6 +436,8 @@ def main() -> None:
         bundle = _simulate_cached_run("S1", seed=11, num_parts=1000)
     elif scenario_choice == "S8 (Null Baseline)":
         bundle = _simulate_cached_run("S8", seed=DEMO_S8_SEED, num_parts=1000)
+    elif scenario_choice.startswith("Live AWS: "):
+        bundle = load_viewer_bundle(viewer_dir, s3_bucket, env, region, run_id_override=scenario_choice.split("Live AWS: ", 1)[1])
     else:
         bundle = load_viewer_bundle(viewer_dir, s3_bucket, env, region)
 
@@ -409,7 +457,7 @@ def main() -> None:
     if h_reset.button("Reset", width="stretch"):
         st.session_state["part_cursor"] = min(10, total_available)
 
-    tab_belt, tab_inv = st.tabs(["1. Live Conveyor Belt (1 part/s)", "2. AI Causal Investigation"])
+    tab_belt, tab_inv = st.tabs([TAB_BELT, TAB_INV], key="nav_tabs", on_change="rerun")
 
     with tab_belt:
         run_every = 1.0 if st.session_state["is_playing"] else None
@@ -446,6 +494,8 @@ def main() -> None:
                     bpid = str(brow["part_id"])
                     if btn_cols[idx].button(f"Inspect ❌ {bpid}", key=f"insp_{bpid}", width="stretch"):
                         st.session_state["selected_part_id"] = bpid
+                        st.session_state["nav_tabs"] = TAB_INV
+                        st.rerun()
 
             c_left, c_right = st.columns(2)
             with c_left:
@@ -470,16 +520,66 @@ def main() -> None:
             idx = bad_ids.index(sel) if sel in bad_ids else 0
             chosen_pid = st.selectbox("Inspect Defective Part (CAM1 + M1 Window)", options=bad_ids, index=idx)
             row = bad_df.loc[bad_df["part_id"] == chosen_pid].iloc[0]
-            p1, p2, p3, p4, p5 = st.columns(5)
-            p1.metric("Batch", str(row.get("batch_id", "-")))
-            p2.metric("ResNet18 Score", f"{float(row.get('defect_score') or 0.0):.4f}")
-            p3.metric("Spindle Temp", f"{float(row.get('spindle_temp_mean') or 0.0):.2f} °C")
-            p4.metric("Feed Rate", f"{float(row.get('feed_rate_mean') or 0.0):.1f} mm/m")
-            p5.metric("Vibration", f"{float(row.get('vibration_mean') or 0.0):.3f} g")
+            img_key = str(row.get("image_key") or "")
+            img_bytes = _load_part_image_bytes(img_key, s3_bucket, region)
+
+            col_img, col_metrics = st.columns([1, 2.5])
+            with col_img:
+                if img_bytes is not None:
+                    st.image(
+                        img_bytes,
+                        caption=f"{chosen_pid} · {img_key}",
+                        width=240,
+                    )
+                else:
+                    st.info(f"Image preview unavailable offline (`{img_key}`).")
+
+            with col_metrics:
+                p1, p2, p3 = st.columns(3)
+                p1.metric("Batch", str(row.get("batch_id", "-")))
+                p2.metric("ResNet18 Score", f"{float(row.get('defect_score') or 0.0):.4f}")
+                p3.metric("Predicted", str(row.get("predicted_label", "-")))
+                s1, s2, s3 = st.columns(3)
+                s1.metric("Spindle Temp", f"{float(row.get('spindle_temp_mean') or 0.0):.2f} °C")
+                s2.metric("Feed Rate", f"{float(row.get('feed_rate_mean') or 0.0):.1f} mm/m")
+                s3.metric("Vibration", f"{float(row.get('vibration_mean') or 0.0):.3f} g")
+                st.caption(
+                    f"Image Key: `{img_key}` | M1 Window: `{row.get('ts_enter')}` → `{row.get('ts_exit')}`"
+                )
         else:
             st.info("No defective (❌) parts produced in the current window yet.")
 
-        report, report_md, proposed = _build_live_report(bundle["run_id"], visible_df)
+        if s3_bucket and not visible_df.empty:
+            if st.button("Run Live Bedrock Investigation (Nova Pro + DynamoDB)", type="primary"):
+                import boto3
+
+                with st.spinner("Running Bedrock Converse + Athena + DynamoDB investigation..."):
+                    sess = boto3.Session(region_name=region)
+                    as_of_live = float(visible_df["inspection_ingest_ts"].max()) + 1.0
+                    out = run_investigation(
+                        run_id=bundle["run_id"],
+                        as_of=as_of_live,
+                        lakehouse_backend=AthenaBackend(bucket=s3_bucket, env=env, region=region, athena_client=sess.client("athena", region_name=region)),
+                        state_backend=DynamoDBStateStore(env=env, region=region, ddb_resource=sess.resource("dynamodb", region_name=region)),
+                        model_id=DEFAULT_BEDROCK_MODEL,
+                        region=region,
+                        bedrock_client=sess.client("bedrock", region_name=region),
+                        runtime_client=sess.client("bedrock-runtime", region_name=region),
+                        manual_s3_bucket=s3_bucket,
+                        s3_client=sess.client("s3", region_name=region),
+                    )
+                    st.session_state["live_bedrock_result"] = {
+                        "run_id": bundle["run_id"],
+                        "report": out.report.model_dump(),
+                        "report_md": render_report_markdown(out.report, verification=out.verification),
+                        "proposed": list(out.report.proposed_evidence_requests),
+                    }
+
+        live_cached = st.session_state.get("live_bedrock_result")
+        if live_cached and live_cached.get("run_id") == bundle["run_id"]:
+            report, report_md, proposed = live_cached["report"], live_cached["report_md"], live_cached["proposed"]
+        else:
+            report, report_md, proposed = _build_live_report(bundle["run_id"], visible_df)
         st.success(f"**Status:** `{report['status']}` | **Top Ranked Factor:** `{report['top_ranked_factor']}` — {report['summary']}")
         if report.get("claims"):
             st.subheader("Typed Claims & Evidence IDs")

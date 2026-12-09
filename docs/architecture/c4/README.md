@@ -32,10 +32,10 @@ tags:
 
 ## 2. Implementation Status & Verification Disclaimer
 
-> [!note] Repository State (Verified 2026-12-08)
-> Only the `uv` Python `3.12` scaffold (`pyproject.toml`, `.python-version`, `src/aws_capstone_project/__init__.py`), documentation utilities (`src/aws_capstone_project/tools/`), unit/geometry tests (`tests/`), `TECHNICAL_SPEC.md`, and architecture notes (`docs/architecture/`) exist. **No simulation, ML, streaming, or AWS application code is implemented yet.**
+> [!note] Repository State (Verified 2026-12-09)
+> **Full `P0`–`P8` pipeline & cloud-deployed `ECS Fargate + ALB` viewer are implemented and verified** (`OBJ-1`–`OBJ-6` all `PASS` in both offline SQLite and live AWS `--mode live --use-kinesis` runs).
 
-- `IMPLEMENTED`: Confirmed in repository code (scaffold + `doc2md` & `excalidraw_c4` doc tools).
+- `IMPLEMENTED`: Confirmed in repository code and verified in live AWS / offline runs.
 - `PLANNED`: Specified in [Project_Proposal.md](../../../Project_Proposal.md), not yet built.
 - `RECOMMENDED`: Added or corrected per [TECHNICAL_SPEC.md](../../../TECHNICAL_SPEC.md) and [DECISIONS.md](../../../DECISIONS.md) (`REV-01`–`REV-06`).
 - `OPTIONAL`: Time-boxed or backup alternative (Managed Service for Apache Flink under a 60-minute cap; Google Colab backup).
@@ -47,5 +47,5 @@ tags:
 - **Viewing:** Open the `.excalidraw.md` files under `diagrams/` with any Excalidraw-compatible viewer, or view the inline Mermaid diagrams in [architecture-overview.md](architecture-overview.md).
 - **Regenerating C4 Excalidraw Scenes:**
   ```bash
-  uv run python -m aws_capstone_project.tools.excalidraw_c4
+  uv run python scripts/excalidraw_c4.py
   ```
