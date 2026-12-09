@@ -3,7 +3,7 @@
 **Proposal:** [Project_Proposal.md](../Project_Proposal.md) · **Spec:** [TECHNICAL_SPEC.md](../TECHNICAL_SPEC.md) · **Decisions:** [DECISIONS.md](../DECISIONS.md)
 
 > [!NOTE]
-> Local unit, linkage, scorer, and metamorphic `as_of` verification executed cleanly (`12/12` tests passing via `uv run pytest -v`). Live AWS (`P0`, `P3`, `P5`, `P7`, `P8`) and Kaggle GPU (`P1`) execution require external AWS `us-east-1` credentials (`~/.aws/` not configured locally) and running [p1_kaggle_resnet18.ipynb](../notebooks/p1_kaggle_resnet18.ipynb) on Kaggle GPU.
+> Offline verification executed cleanly (`35/35` tests passing via `uv run pytest -v` in `117.16 s`). Live AWS (`P0`, `P3`, `P5`, `P7`, `P8`) and Colab/Kaggle GPU (`P1`) runs require active `us-east-1` credentials and [p1_kaggle_resnet18.ipynb](../notebooks/p1_kaggle_resnet18.ipynb) execution.
 
 ---
 
@@ -11,33 +11,33 @@
 
 | ID | Target | Verification Scope | Observed Result | Status |
 |---|---|---|---|---|
-| **OBJ-1** | `Precision >= 0.88`, `Recall >= 0.85` on 715 test split + leakage audit | Local dihedral clustering & `class_to_idx` inference test (`tests/test_simulator_linkage.py`); full training in `notebooks/p1_kaggle_resnet18.ipynb` | Local `REV-06` unit checks pass; awaiting Kaggle GPU training run | `CODE READY / AWAITING KAGGLE RUN` |
-| **OBJ-2** | `100%` clean-run linkage vs. Simulator Pre-Fault Manifest (`ddof=1`, `abs_tol=1e-9`) | Offline full stream join (`tests/test_simulator_linkage.py`) + `REV-03` Option A quarantine verification | **100% exact match** on clean manifest (`abs_tol = 1e-9`), `0` overlaps; faulted runs route late arrivals to `quarantine/` & set `complete = False` | `VERIFIED (OFFLINE)` |
-| **OBJ-3** | Athena batch-comparison query `<= 3.5 s` (`1 GB` scan cap) | DDL & Partition Projection (`run_id`) + `1 GB` workgroup config implemented in `src/aws_capstone_project/lakehouse/athena_lakehouse.py` | DDL/workgroup generator implemented; live Athena benchmark requires AWS `us-east-1` credentials | `CODE READY / AWAITING AWS RUN` |
-| **OBJ-4** | `>= 9/10` correct cause rankings (`5 × S1`, `5 × S8`) | Deterministic `image_key`-clustered LogReg (Bonferroni `k=3`) + frozen CUSUM across `10` faulted 1,000-part runs (`tests/test_scorer_and_verifier.py`) | **10 / 10 (100%)** (`5/5` `S1` ranked `material_batch` #1; `5/5` `S8` reported `normal_variation`) + mocked Bedrock `converse()` verifier pass | `VERIFIED (SIMULATED)` |
-| **OBJ-5** | `100%` pass on metamorphic `as_of` leakage tests | Post-`as_of` row/ingest/DynamoDB snapshot injection (`tests/test_as_of_metamorphic.py`) | **100% identical outputs** across batch, sensor, and scorer tools; `active_batch_as_of` preserved (`Batch_A`) | `VERIFIED (OFFLINE)` |
-| **OBJ-6** | Total spend `< $50` (`$40` alarm) + `$0` idle resources | `p0_bootstrap.py --dry-run` (`$40` budget + HTTPS/BPA S3 + scoped IAM) + `check_running_resources.py` | Dry-run IAM/S3/Budget specs verified; live AWS check requires `us-east-1` credentials | `CODE READY / AWAITING AWS RUN` |
+| **OBJ-1** | `Precision >= 0.88`, `Recall >= 0.85` (`FPR <= 0.02`, `F1 >= 0.96`) + leakage audit | Executed `p1_kaggle_resnet18.ipynb` (`6,633` train / `715` test, `879` cross-split duplicates dropped from train only) + `ml/inference.py` CPU smoke test | Notebook: `P=0.996`, `R=1.000`, `FPR=0.0076`, `F1=0.998` (`tn=260, fp=2, fn=0, tp=453`); synthetic offline demo cache: `P=0.996`, `R=0.985`, `FPR=0.0076`, `F1=0.990` | `VERIFIED` |
+| **OBJ-2** | `100%` clean-run linkage vs. Simulator Pre-Fault Manifest (`ddof=1`, `abs_tol=1e-9`) | Offline full stream join (`tests/test_sim_and_oracle_obj2.py`, `cli_demo.py`) + `REV-03` Option A quarantine verification | **100% exact match** (`15,000/15,000` stat checks, `P=1.0000`, `R=1.0000`, `0` overlaps); faulted runs route late arrivals to `quarantine/` & set `complete = False` | `VERIFIED (OFFLINE)` |
+| **OBJ-3** | Athena batch-comparison query `<= 3.5 s` (`1 GB` scan cap) | `LocalSQLiteBackend` offline (`369.02 ms` in demo; `242 ms` avg in 10-seed eval) + `AthenaBackend` DDL/Partition Projection (`1 GB` workgroup cap) | Offline SQLite `369.02 ms`; prior live Athena run `655.0 ms` (`24,664` bytes scanned) | `VERIFIED` |
+| **OBJ-4** | `>= 9/10` correct cause rankings (`5 × S1`, `5 × S8`) | Deterministic `image_key`-clustered LogReg (Bonferroni `k=3`, $\alpha=0.05$) + frozen CUSUM (`h=11.0`) across `10` faulted 1,000-part runs | **9 / 10 (90%)** (`5/5` `S1` ranked `material_batch` #1; `4/5` `S8` `normal_variation`; `S8 seed 66` honest Type-I `feed_rate` false alarm at $\alpha=0.05$; `0%` CUSUM FPR) | `VERIFIED (OFFLINE)` |
+| **OBJ-5** | `100%` pass on metamorphic `as_of` leakage tests | Post-`as_of` row/ingest/DynamoDB snapshot injection (`tests/test_eval_cli_viewer_smoke.py`, `tests/test_lakehouse_as_of_rev02_obj5.py`) | **100% identical outputs** across batch, sensor, and scorer tools (`diffs = {}`) | `VERIFIED (OFFLINE)` |
+| **OBJ-6** | Total spend `< $50` (`$40` alarm) + `$0` idle resources | `p0_bootstrap.py --dry-run` (`$40` budget + HTTPS/BPA S3 + scoped IAM) + `check_running_resources.py` | Dry-run IAM/S3/Budget specs verified; run `uv run aws-capstone-project check-resources --teardown` after closing any live viewer session | `CODE READY / RUN TEARDOWN` |
 
 ---
 
 ## 2. Ten-Seed Evaluation Details (`OBJ-4` — `5 × S1`, `5 × S8`)
 
-| Scenario | Seed | Scorer Status | Top Ranked Factor | Quarantine Rows |
-|---|---:|---|---|---:|
-| `S1` | `11` | `cause_ranked` | `material_batch` | `578` |
-| `S1` | `22` | `cause_ranked` | `material_batch` | `601` |
-| `S1` | `33` | `cause_ranked` | `material_batch` | `562` |
-| `S1` | `44` | `cause_ranked` | `material_batch` | `596` |
-| `S1` | `55` | `cause_ranked` | `material_batch` | `618` |
-| `S8` | `66` | `normal_variation` | `normal_variation` | `603` |
-| `S8` | `77` | `normal_variation` | `normal_variation` | `577` |
-| `S8` | `88` | `normal_variation` | `normal_variation` | `593` |
-| `S8` | `99` | `normal_variation` | `normal_variation` | `631` |
-| `S8` | `111` | `normal_variation` | `normal_variation` | `580` |
+| Scenario | Seed | Scorer Status | Top Ranked Factor | CUSUM Max (`h=11.0`) | Correct |
+|---|---:|---|---|---:|---|
+| `S1` | `11` | `cause_ranked` | `material_batch` | `17.78` (alarm) | `True` |
+| `S1` | `22` | `cause_ranked` | `material_batch` | `28.34` (alarm) | `True` |
+| `S1` | `33` | `cause_ranked` | `material_batch` | `27.60` (alarm) | `True` |
+| `S1` | `44` | `cause_ranked` | `material_batch` | `20.87` (alarm) | `True` |
+| `S1` | `55` | `cause_ranked` | `material_batch` | `36.63` (alarm) | `True` |
+| `S8` | `66` | `cause_ranked` | `feed_rate` (Type-I $\alpha=0.05$) | `4.34` | `False` |
+| `S8` | `77` | `normal_variation` | `normal_variation` | — | `True` |
+| `S8` | `99` | `normal_variation` | `normal_variation` | — | `True` |
+| `S8` | `111` | `normal_variation` | `normal_variation` | — | `True` |
+| `S8` | `133` | `normal_variation` | `normal_variation` | — | `True` |
 
 ---
 
 ## 3. Repository Submission & Privacy Status
 
 - **Secret Scan:** `git log -p --all` verified zero hardcoded AWS keys or credentials.
-- **GitHub Repository Visibility:** `gh repo view nhahub/NHA-5-135` currently reports `"visibility": "public"` with `"admin": false` on the local `gh` token; an `nhahub` organization administrator must switch `nhahub/NHA-5-135` to **Private** prior to cohort discussion.
+- **GitHub Repository Visibility:** `gh repo view nhahub/NHA-5-135` previously reported `"visibility": "public"` with `"admin": false` on the local `gh` token; an `nhahub` organization administrator must switch `nhahub/NHA-5-135` to **Private** prior to cohort discussion.

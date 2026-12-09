@@ -21,6 +21,7 @@ secrets/
 *.log
 data/
 artifacts/
+outputs/
 model.tar.gz
 *.parquet
 

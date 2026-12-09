@@ -58,7 +58,7 @@ An automated camera can classify a cast impeller as defective (`def_front`) or g
 | `DV-5` / `DV-6` | Python/pandas baseline (`60-min` Flink spike `OPTIONAL`); **AgentCore excluded** | Avoids PyFlink JAR & ARM64/ECR setup traps |
 | `DV-7` / `DV-8` | Athena DDL + Partition Projection (no Crawler); `10 Hz`, 3 ch, `~2k–10k` parts | Deterministic zero-cost setup & speed |
 | `DV-9` / `DV-13` | Kaggle GPU training + 1× Batch Transform caching 715 test scores | Free GPU, `$0` idle inference, repeatable runs |
-| `DV-10`–`DV-12` | No Platt/TensorRT/Terraform/vector DB; active Claude 4.5/4.6 on Bedrock | Minimal stack; Claude 3.7 Sonnet EOL |
+| `DV-10`–`DV-12` | No Platt/TensorRT/Terraform/vector DB; active Amazon Nova Pro / Nova 2 Lite on Bedrock | Minimal stack; verified `us-east-1` inference profiles |
 
 > [!note] Structural Scope Limitation
 > With `S1` and `S8` only (and 1 pre-run maintenance event), `S1` demonstrates association ranking under a clean step shift rather than general multi-cause discovery (`parts_since_maintenance` correlates at $r \approx 0.866$ with `batch` and is flagged as `HYPOTHESIS-NEEDS-EXPERIMENT`).

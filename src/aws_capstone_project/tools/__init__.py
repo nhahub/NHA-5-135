@@ -1,1 +1,1 @@
-"""Project utility tools for documentation, conversion, and diagramming."""
+"""Documentation and architecture diagram utilities."""

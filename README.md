@@ -72,6 +72,10 @@ flowchart LR
   ```
 - **Regenerate C4 Excalidraw Diagrams:**
   ```bash
-  uv run python -m aws_capstone_project.tools.excalidraw_c4
+  uv run python scripts/excalidraw_c4.py
   ```
-- **Open Design Choice (`REV-03`):** Choose buffered emit vs. Athena completeness view in [DECISIONS.md](DECISIONS.md) before coding Phase `P4`.
+- **Run Offline End-to-End Demo & Slim Viewer:**
+  ```bash
+  uv run aws-capstone-demo --mode offline --output-dir outputs/demo
+  uv run aws-capstone-project viewer -- --output-dir outputs/demo
+  ```

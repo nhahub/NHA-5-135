@@ -6,27 +6,42 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "boto3>=1.35.0",
-    "imagehash>=4.3.1",
     "numpy>=2.0.0",
     "pandas>=2.2.0",
     "pillow>=10.4.0",
     "pyarrow>=17.0.0",
     "pydantic>=2.9.0",
+    "rich>=13.9.0",
+    "scikit-learn>=1.5.0",
     "scipy>=1.14.0",
     "statsmodels>=0.14.0",
+    "streamlit>=1.40.0",
+    "torch>=2.5.0",
+    "torchvision>=0.20.0",
 ]
 
 [project.scripts]
 aws-capstone-project = "aws_capstone_project:main"
+aws-capstone-demo = "aws_capstone_project.cli_demo:main"
 doc2md = "aws_capstone_project.tools.doc2md:main"
 
 [dependency-groups]
 dev = [
+    "moto[athena,dynamodb,glue,iam,kinesis,s3,sts]>=5.0.0",
     "pytest>=8.3.0",
 ]
 docs = [
     "pymupdf4llm>=0.0.17",
 ]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]

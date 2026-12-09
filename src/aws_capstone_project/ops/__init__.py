@@ -1,1 +1,1 @@
-"""AWS bootstrap, Bedrock verification, and teardown audit utilities (Phase P0)."""
+"""AWS P0 operations: bootstrap, Bedrock verification, and resource teardown."""

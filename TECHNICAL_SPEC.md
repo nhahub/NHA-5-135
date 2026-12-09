@@ -93,11 +93,11 @@ tags:
   - Evaluate `batch` via logistic regression Wald/LRT 95% CI or two-proportion Newcombe CI against `0` (**do not** require non-overlapping marginal 95% CIs).
   - Flag a sensor channel only if its coefficient CI excludes `0` after **Bonferroni `k = 3`** ($\alpha = 0.0167$).
   - Minimum sample guard: `< 200` parts or `< 20` defects or severe collinearity → `inconclusive` (`N = 200` provides `~37%` power for `0.10 -> 0.18`, serving strictly as an early-window guard).
-- **Bernoulli CUSUM:** Frozen `(p0, k, h)` calibrated on S8 dev seeds for `< 2%` false-alarm rate (e.g., $k \approx 0.1365$ for $0.10 \to 0.18$, centered on empirical run baseline).
+- **Bernoulli CUSUM:** Frozen `(p0=0.10, p1=0.18, k=0.1367, h=11.0)` calibrated on S8 dev seeds for `< 2%` false-alarm rate (`CUSUM_FROZEN` in `config.py`).
 - **Confounding Caveat:** `parts_since_maintenance` correlates at $r = \sqrt{3}/2 \approx 0.866$ ($\text{VIF} = 4.0$) with `batch` in S1; keep out of primary regression and emit explicit `HYPOTHESIS-NEEDS-EXPERIMENT` caveat.
 
 ### 5.2 Bedrock Agent & Verifier
-- **Runtime:** Local Python `boto3` `bedrock-runtime` `converse()` with `toolConfig` (`us.anthropic.claude-sonnet-4-6` / `haiku-4-5` verified by `p0_check_bedrock.py`). **AgentCore excluded.**
+- **Runtime:** Local Python `boto3` `bedrock-runtime` `converse()` with `toolConfig` (`us.amazon.nova-pro-v1:0` / `us.amazon.nova-2-lite-v1:0` verified by `p0_check_bedrock.py`). **AgentCore excluded.** Offline lakehouse queries use stdlib `sqlite3` (`LocalSQLiteBackend`) over PyArrow-loaded Parquet; live AWS queries use `AthenaBackend`.
 - **6 Guarded Tools:** `defect_rate_by_batch_and_window`, `sensor_summaries`, `maintenance_history`, `hypothesis_scorer`, `manual_lookup` (section lookup in S3 `docs/`, no vector DB), `propose_evidence_request` (`status = "PROPOSED"` hardcoded server-side).
 - **Validation & Verification:** Strict **Pydantic** validation on all `toolUse.input` (Bedrock Guardrails do not inspect `toolUse.input`). `Evidence ID Verifier` confirms every cited `evidence_id` exists in the current `as_of`-filtered tool pool; `Typed Claim Validator` enforces `OBSERVED` / `INFERRED` / `HYPOTHESIS-NEEDS-EXPERIMENT` (never `OBSERVED` cause on `batch`, never claims an experiment ran).
 
@@ -114,7 +114,7 @@ tags:
 | **Managed Flink** (2 KPUs, optional) | `$0.22/hr` (10-min min) | `~$0.44–$0.88` (`$0` if cut) | `~$158.40/mo` if left running |
 | **SageMaker Batch Transform** (`ml.m5.large`) | `~$0.10–$0.13/hr` | `~$0.05–$0.25` | `$0` (auto-terminates) |
 | **Kinesis Data Streams** (1 shard) | `$0.015/hr` + `$0.014/1M PUTs` | `~$0.06–$0.12` | `~$10.80/mo` if left running |
-| **Amazon Bedrock** (Claude 4.5/4.6) | Pay-per-token | `~$0.50–$2.50` (~200k tok) | `$0` |
+| **Amazon Bedrock** (Nova Pro / Nova 2 Lite) | Pay-per-token | `~$0.10–$0.50` (~200k tok) | `$0` |
 | **Athena, DynamoDB, S3, Budgets** | `$5/TB`, `$1.25/1M W`, `$0.023/GB-mo` | `< $0.05` | `$0` |
 
 ---

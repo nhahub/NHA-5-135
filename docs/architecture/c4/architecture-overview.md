@@ -112,9 +112,8 @@ flowchart TD
     Q --> G2["Filter part_at_station:<br/>ts_enter <= as_of AND ingest_ts <= as_of<br/>(exclude/null ts_exit > as_of)"]
     Q --> G3["Filter DynamoDB state:<br/>SK = effective_ts <= as_of"]
     LATE["Late Sensor Reading (> ts_exit)"] --> QUAR["Write to S3 quarantine/"]
-    LATE --> REV03{"Unresolved REV-03 Choice<br/>(Select 1 before P4)"}
-    REV03 -->|"Option A"| BUF["Hold emit until ts_exit + max_late_buffer;<br/>set complete = false pre-write"]
-    REV03 -->|"Option B"| VIEW["Emit on watermark;<br/>compute is_complete_effective via Athena LEFT JOIN"]
+    LATE --> REV03{"REV-03: Option A Accepted"}
+    REV03 -->|"Option A (Implemented)"| BUF["Hold emit until ts_exit + max_late_buffer;<br/>set complete = false pre-write"]
 ```
 
 ---
@@ -122,4 +121,4 @@ flowchart TD
 ## 5. Key Limitations & Current Repo State
 
 - **Limitations:** Validates association ranking on `S1` (step batch shift) and `S8` (null) rather than general causal discovery; `parts_since_maintenance` is structurally confounded with `batch` ($r \approx 0.866$); `715` test images are resampled across runs (mitigated via `image_key`-clustered SEs).
-- **Repo State (Verified 2026-12-08):** Only `uv` Python `3.12` scaffold (`pyproject.toml`), `doc2md` & `excalidraw_c4` tools (`src/aws_capstone_project/tools/`), tests (`tests/`), and project docs (`docs/architecture/`, `DECISIONS.md`, `TECHNICAL_SPEC.md`, `Project_Proposal.md`) exist. Zero application or AWS code is built yet.
+- **Repo State (Simplified Baseline):** `P0`–`P8` pipeline (`ops/`, `ml/`, `sim/`, `stream/`, `lakehouse/`, `agent/`, `eval/`, `cli_demo.py`, slim `viewer/app.py`, `tools/doc2md.py`), `notebooks/p1_kaggle_resnet18.ipynb`, `scripts/excalidraw_c4.py`, `tests/`, and aligned docs/C4 diagrams are implemented and verified offline.
